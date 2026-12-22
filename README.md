@@ -23,6 +23,8 @@ Les fiches pointent vers `/support/?product=identifiant`. Le menu de sélection 
 
 ## Images et police
 
+Le logo fourni est conservé dans `assets/cpteale.png`. Le serveur local et la compilation préparent un fichier SVG qui contient le PNG original, cadre le logo et masque le fond gris à l’affichage. L’en-tête, le pied de page et l’icône de l’onglet utilisent le même fichier.
+
 Les captures et rendus proviennent des projets FSim Replay, Dakar-Plateau, GOOY, Air Sénégal Teranga Prestige, Overhead 777 et de l’aperçu de FlightDeck Bridge. La fiche FlightSim Bridge reprend ce dernier aperçu, sous son nom d’origine dans la légende.
 
 Les quatre illustrations de couverture sont décrites dans [Visuels](VISUELS.md). La police Manrope est hébergée localement sous [licence SIL Open Font License](assets/fonts/OFL.txt).

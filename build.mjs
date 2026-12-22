@@ -1,10 +1,11 @@
 import { cp, mkdir } from 'node:fs/promises';
+import './logo.mjs';
 
 // Only the files used by the public website belong in the deployment.
 const files = [
   'index.html', 'style.css', 'support/index.html', 'support.css',
   'app.js', 'language.js', 'site.js', 'support.js', 'projects.js',
-  'assets/wing.svg', 'assets/fonts/manrope.woff2', 'assets/fonts/OFL.txt',
+  'assets/cpteale.svg', 'assets/fonts/manrope.woff2', 'assets/fonts/OFL.txt',
   'assets/images'
 ];
 await mkdir('dist', { recursive: true });

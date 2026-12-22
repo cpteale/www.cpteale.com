@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import './logo.mjs';
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import resolveLanguage from './language.js';
+import './logo.mjs';
 
 test('regional languages, order and fallback', () => {
   assert.equal(resolveLanguage('auto', ['fr-CA', 'en']), 'fr');
