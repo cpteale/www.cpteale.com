@@ -19,7 +19,7 @@ Les textes du carrousel se trouvent dans `app.js`. Les textes de navigation figu
 
 ## Assistance
 
-Les fiches pointent vers `/support/?product=identifiant`. Le menu de sélection reprend les entrées de `projects.js`. Le lien de contact ouvre la messagerie avec un modèle de courriel, sans collecte de données par un formulaire. Les adresses de contact sont définies dans `support.js`. Les demandes liées à une commande simMarket renvoient vers leur service client.
+Les fiches pointent vers `/support/?product=identifiant`. Le menu de sélection reprend les entrées de `projects.js`. Le lien de contact ouvre la messagerie avec un modèle de courriel, sans collecte de données par un formulaire. Les adresses de contact sont définies dans `support.js`.
 
 ## Images et police
 

@@ -11,8 +11,9 @@
 .support-banner p:last-child { font-size: clamp(16px, 1.28vw, 20px); color: #e2e7eb; max-width: 32em }
 .support-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 26px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: start;
+  gap: clamp(32px, 4vw, 76px);
   padding-block: 40px 76px;
 }
 .support-card {
@@ -36,15 +37,9 @@
 }
 .support-card .cta { gap: 11px; margin: 22px 0 17px; height: 46px; padding-inline: 20px }
 .email-note a { color: white; text-decoration: underline; text-underline-offset: 3px }
-.support-card .email-note { font-size: 14px; color: var(--muted); margin-top: auto }
-.order-links { width: 100%; margin: 24px 0 28px }
-.order-links a {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-block: 18px; border-block: 1px solid #303845; font-weight: 700;
-}
-.order-links a + a { border-top: none }
-.order-links .icon, .order-links a:hover, .email-note a:hover { color: var(--orange) }
-.faq { grid-column: 1/-1; margin-top: 36px }
+.support-card .email-note { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
+.email-note a:hover { color: var(--orange) }
+.faq { margin-top: clamp(24px, 2.55vw, 42px) }
 .faq h2 { margin-bottom: 20px }
 details { border-top: 1px solid var(--line) }
 details:last-child { border-bottom: 1px solid var(--line) }
@@ -56,7 +51,7 @@ summary::-webkit-details-marker { display: none }
 summary::after { content: "+"; font-size: 24px; line-height: 1; color: var(--orange); font-weight: 500 }
 details[open] summary::after { content: "−" }
 details p { max-width: 85ch; margin-bottom: 24px }
-@media (max-width: 840px) {
+@media (max-width: 900px) {
   .support-content { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 24px 46px }
   .faq { margin-top: 24px }
   .support-banner { background-position: 54% center }
@@ -70,5 +65,5 @@ details p { max-width: 85ch; margin-bottom: 24px }
   .card-heading .icon { width: 23px; height: 23px }
   .support-content h2 { font-size: 21px }
   .support-card .cta { padding-inline: 12px; font-size: 14px }
-  .support-content p, .order-links a, summary { font-size: 15px }
+  .support-content p, summary { font-size: 15px }
 }
