@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f15">
+  <title data-en="CPTEALE — Flight simulation">CPTEALE — Simulation de vol</title>
+  <meta name="description" data-description="Explore CPTEALE projects for Microsoft Flight Simulator, including FSim Replay, Dakar city and airport scenery, PMDG liveries and cockpit tools." content="Découvrez les projets de CPTEALE pour Microsoft Flight Simulator. FSim Replay, les scènes de Dakar et de Dakar-Yoff, les livrées PMDG et les outils de cockpit.">
+  <link rel="icon" href="assets/wing.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/images/vol-dakar.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="language.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="projects.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.69-3.89-1.36-3.89-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.7 1.24 3.36.95.1-.74.4-1.24.73-1.53-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.19a11.07 11.07 0 0 1 5.78 0c2.2-1.5 3.17-1.19 3.17-1.19.62 1.59.23 2.76.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.14c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="plane" viewBox="0 0 24 24"><path d="m3 19 18-5M3 13l-1-4 2-.5 3 2 3.4-.9L6 4l2.5-.6L15 8l4-1c4-1 4.7 2.4 1.2 3.4l-14 3.8Z"/></symbol>
+    <symbol id="app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+    <symbol id="scenery" viewBox="0 0 24 24"><path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="livery" viewBox="0 0 24 24"><path d="m9 13 10-10a1.6 1.6 0 0 1 2 2L11 16M8 13c3 0 4 3 2 5-2 3-7 3-8 2 3-1 1-7 6-7Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+    <symbol id="photos" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  </svg>
+  <a class="skip" href="#projets" data-en="Skip to projects">Aller aux projets</a>
+  <header class="topbar">
+    <div class="wrap header-inner">
+      <a class="brand" href="#accueil"><img src="assets/wing.svg" alt="" width="48" height="36">CPTEALE</a>
+      <nav id="navigation" aria-label="Navigation principale" data-label="Main navigation">
+        <a href="#accueil" data-en="Home" aria-current="location">Accueil</a>
+        <a href="#projets" data-en="Projects">Projets</a>
+        <button data-gallery data-en="Gallery">Galerie</button>
+        <a href="#a-propos" data-en="About">À propos</a>
+        <a href="support/">Support</a>
+      </nav>
+      <div class="tools">
+        <div class="language">
+          <button id="language" aria-label="Choisir la langue" data-label="Choose language" aria-expanded="false" aria-controls="languages">
+            <svg class="icon"><use href="#globe"/></svg><span>FR</span>
+            <svg class="icon drop"><use href="#chevron"/></svg>
+          </button>
+          <div id="languages" hidden>
+            <button data-lang="auto" data-en="Automatic">Automatique</button>
+            <button lang="fr" data-lang="fr" aria-pressed="true">Français</button>
+            <button lang="en" data-lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+        <a class="github" href="https://github.com/cpteale" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#github"/></svg>GitHub<svg class="icon external"><use href="#diagonal"/></svg>
+        </a>
+        <button class="toggle" aria-controls="navigation" aria-label="Menu" aria-expanded="false">
+          <svg class="icon"><use href="#menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="accueil" data-slide="0" aria-label="À la une" data-label="Highlights">
+      <div class="scenes" aria-hidden="true">
+        <img class="current" src="assets/images/vol-dakar.webp" fetchpriority="high" alt="">
+        <img src="assets/images/dakar.webp" fetchpriority="low" alt="">
+        <img src="assets/images/cockpit.webp" fetchpriority="low" alt="">
+      </div>
+      <div class="wrap hero-inner">
+        <div class="intro" aria-live="polite" aria-atomic="true">
+          <p class="eyebrow" id="topic">Simulation de vol</p>
+          <h1><span>La passion du</span> <em>vol virtuel.</em></h1>
+          <p class="lede">Des applications, des scènes et des livrées pour enrichir vos vols dans Microsoft Flight Simulator.</p>
+          <a class="cta" href="#projets"><span>Découvrir les projets</span><svg class="icon"><use href="#down"/></svg></a>
+        </div>
+        <div class="hero-foot">
+          <div class="slide-controls">
+            <button class="circle back" aria-label="Diapositive précédente" data-label="Previous slide"><svg class="icon"><use href="#chevron"/></svg></button>
+            <button class="circle next" aria-label="Diapositive suivante" data-label="Next slide"><svg class="icon"><use href="#chevron"/></svg></button>
+            <div class="meter" aria-hidden="true"><span>01</span><i></i>03</div>
+          </div>
+          <div class="flight-info">
+            <svg class="icon"><use href="#plane"/></svg><span>Boeing 777-300ER</span>
+            <b></b><svg class="icon"><use href="#pin"/></svg><span>Dakar, Sénégal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="projects wrap" id="projets" aria-labelledby="project-title">
+      <div class="section-head">
+        <h2 id="project-title" data-en="My projects">Mes projets</h2>
+        <div class="filters" role="group" aria-label="Filtrer les projets" data-label="Filter projects">
+          <button data-category="all" aria-pressed="true" data-en="All">Tous</button>
+          <button data-category="app" aria-pressed="false">Applications</button>
+          <button data-category="scenery" aria-pressed="false" data-en="Scenery">Scènes</button>
+          <button data-category="livery" aria-pressed="false" data-en="Liveries">Livrées</button>
+        </div>
+      </div>
+      <p class="sr-only" id="results" role="status"></p>
+      <div class="grid"></div>
+      <noscript>FSim Replay · Dakar, la ville · Dakar-Yoff (GOOY) · Livrées PMDG · Overhead 777 · FlightSim Bridge</noscript>
+    </section>
+    <section class="about" id="a-propos" aria-labelledby="about-title">
+      <div class="wrap about-inner">
+        <img src="assets/images/gooy-2.webp" loading="lazy" alt="Dakar-Yoff en approche dans MSFS" data-alt="Approaching Dakar-Yoff in MSFS" width="1600" height="900">
+        <div>
+          <p class="eyebrow" data-en="About">À propos</p>
+          <h2 id="about-title" data-en="Behind CPTEALE">Derrière CPTEALE</h2>
+          <p data-en="I build the things I want to use on my own flights, from a tool to review a tricky landing to a familiar landmark on approach to Dakar.">Je crée les outils et les décors que j’aimerais retrouver pendant mes propres vols. Parfois, c’est de quoi revoir un atterrissage délicat. D’autres fois, c’est un bâtiment familier qui manquait à l’approche de Dakar.</p>
+          <p data-en="CPTEALE is where I share these projects with fellow flight simulation enthusiasts.">Avec CPTEALE, je partage ces projets avec celles et ceux qui ont la même passion pour la simulation de vol.</p>
+          <button class="gallery-link" data-gallery><svg class="icon"><use href="#photos"/></svg><span data-en="Browse the gallery">Parcourir la galerie</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#accueil"><img src="assets/wing.svg" alt="" width="40" height="29">CPTEALE</a>
+    <a class="footer-git" href="support/">Support</a>
+    <a class="footer-git" href="https://github.com/cpteale" target="_blank" rel="noopener">GitHub <svg class="icon external"><use href="#diagonal"/></svg></a>
+    <a class="to-top" href="#accueil"><span data-en="Back to top">Haut de page</span><svg class="icon"><use href="#down"/></svg></a>
+  </footer>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="dialog-top">
+      <h2 id="viewer-title"></h2>
+      <button class="circle close" aria-label="Fermer" data-label="Close" autofocus><svg class="icon"><use href="#cross"/></svg></button>
+    </div>
+    <figure>
+      <div class="frame">
+        <img alt="">
+        <button class="circle expand" aria-label="Agrandir la capture" data-label="Enlarge screenshot"><svg class="icon"><use href="#expand"/></svg></button>
+      </div>
+      <figcaption>
+        <p aria-live="polite"></p>
+        <div class="photo-controls">
+          <button class="circle back" aria-label="Image précédente" data-label="Previous image"><svg class="icon"><use href="#chevron"/></svg></button>
+          <span></span>
+          <button class="circle next" aria-label="Image suivante" data-label="Next image"><svg class="icon"><use href="#chevron"/></svg></button>
+        </div>
+      </figcaption>
+    </figure>
+    <div class="detail"></div>
+  </dialog>
+</body>
+</html>

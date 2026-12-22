@@ -1,0 +1,10 @@
+{
+  "name": "cpteale",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "check": "node --check site.js && node --check projects.js && node --check app.js && node --check support.js && node --check server.mjs && node --test tests.mjs"
+  }
+}

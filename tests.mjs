@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import resolveLanguage from './language.js';
+
+test('regional languages, order and fallback', () => {
+  assert.equal(resolveLanguage('auto', ['fr-CA', 'en']), 'fr');
+  assert.equal(resolveLanguage('auto', ['en-GB', 'fr-FR']), 'en');
+  assert.equal(resolveLanguage('auto', ['de', 'FR-fr', 'en-CA']), 'fr');
+  assert.equal(resolveLanguage('auto', ['it']), 'en');
+  assert.equal(resolveLanguage('auto', []), 'en');
+});
+
+test('manual language overrides browser language', () => {
+  assert.equal(resolveLanguage('en', ['fr']), 'en');
+  assert.equal(resolveLanguage('fr', ['en-US']), 'fr');
+});
+
+test('all local resources load in both pages', () => {
+  for (const file of ['index.html', 'support/index.html']) {
+    const page = readFileSync(file, 'utf8');
+    for (const [, path] of page.matchAll(/(?:href|src)="([^"#?]+)"/g)) {
+      if (/^(mailto:|https:)/.test(path)) continue;
+      const target = new URL(path, new URL(file, import.meta.url));
+      assert.ok(existsSync(target), path);
+    }
+  }
+});
+
+test('support can identify every project, and every image exists', () => {
+  const items = runInNewContext(readFileSync('projects.js', 'utf8') + '\nprojects');
+  assert.equal(items.length, new Set(items.map(p => p.id)).size);
+  for (const p of items) {
+    assert.ok(p.title[0] && p.title[1] && p.id);
+    for (const file of [p.cover, ...p.images.map(image => image[0])]) {
+      assert.ok(existsSync('assets/images/' + file + '.webp'), file);
+    }
+  }
+});

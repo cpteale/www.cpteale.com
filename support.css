@@ -1,0 +1,74 @@
+.support-banner {
+  margin-top: var(--header);
+  padding: clamp(44px, 4.3vw, 76px) 0;
+  background:
+    linear-gradient(90deg, #08101af7 0%, #08101adb 31%, #08101a38 80%),
+    linear-gradient(0deg, #0a0e14a6, transparent 65%),
+    url("assets/images/cockpit.webp") center 39% / cover;
+}
+.support-banner h1 { font-size: clamp(43px, 4.6vw, 76px); margin: 14px 0 16px }
+.support-banner h1 span, .support-banner h1 em { display: inline }
+.support-banner p:last-child { font-size: clamp(16px, 1.28vw, 20px); color: #e2e7eb; max-width: 32em }
+.support-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  padding-block: 40px 76px;
+}
+.support-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(24px, 2.55vw, 42px);
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px }
+.card-heading .icon { color: var(--orange); width: 28px; height: 28px; stroke-width: 1.7 }
+.support-content h2 { font-size: clamp(23px, 1.9vw, 32px); letter-spacing: -.025em }
+.support-content p { color: #c2cad5; line-height: 1.7; font-size: 15px }
+.support-card label { font-size: 14px; font-weight: 700; margin: 21px 0 9px }
+.support-card select {
+  width: 100%; padding: 12px; font: inherit; font-size: 16px; color: white;
+  border: 1px solid #414b5c; border-radius: 8px; background: #0c1119; cursor: pointer;
+}
+.support-card .cta { gap: 11px; margin: 22px 0 17px; height: 46px; padding-inline: 20px }
+.email-note a { color: white; text-decoration: underline; text-underline-offset: 3px }
+.support-card .email-note { font-size: 14px; color: var(--muted); margin-top: auto }
+.order-links { width: 100%; margin: 24px 0 28px }
+.order-links a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-block: 18px; border-block: 1px solid #303845; font-weight: 700;
+}
+.order-links a + a { border-top: none }
+.order-links .icon, .order-links a:hover, .email-note a:hover { color: var(--orange) }
+.faq { grid-column: 1/-1; margin-top: 36px }
+.faq h2 { margin-bottom: 20px }
+details { border-top: 1px solid var(--line) }
+details:last-child { border-bottom: 1px solid var(--line) }
+summary {
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  font-size: 17px; font-weight: 700; gap: 16px; padding-block: 22px; list-style: none;
+}
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 24px; line-height: 1; color: var(--orange); font-weight: 500 }
+details[open] summary::after { content: "−" }
+details p { max-width: 85ch; margin-bottom: 24px }
+@media (max-width: 840px) {
+  .support-content { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 24px 46px }
+  .faq { margin-top: 24px }
+  .support-banner { background-position: 54% center }
+  .support-card { padding: 24px }
+}
+@media (max-width: 490px) {
+  .support-banner { padding-block: 38px }
+  .support-banner h1 { font-size: 40px }
+  .support-card { padding: 20px }
+  .card-heading { gap: 10px }
+  .card-heading .icon { width: 23px; height: 23px }
+  .support-content h2 { font-size: 21px }
+  .support-card .cta { padding-inline: 12px; font-size: 14px }
+  .support-content p, .order-links a, summary { font-size: 15px }
+}
