@@ -2,7 +2,7 @@
   const el = selector => document.querySelector(selector);
   const form = el('form');
   const panel = el('#dashboard');
-  let activation = false, report, lang, version = 0;
+  let activation = false, recovery = false, report, lang, version = 0;
   const t = (fr, en) => lang === 'fr' ? fr : en;
   const text = (selector,value) => { el(selector).textContent = value; };
   const number = n => n.toLocaleString(lang);
@@ -15,10 +15,19 @@
     text('#form-title',activation ? t('Activer mon accès','Activate access') : t('Connexion','Sign in'));
     text('#hint',activation
       ? t('Saisis le code privé et choisis un mot de passe de 15 caractères minimum.','Enter your private code and choose a password with at least 15 characters.')
-      : t('Connecte-toi pour consulter les statistiques de CPTEALE.','Sign in to view CPTEALE website statistics.'));
+      : t('Connecte-toi pour gérer les produits, les actualités et le support de CPTEALE.','Sign in to manage CPTEALE products, news and support.'));
     text('#password-label',activation ? t('Nouveau mot de passe','New password') : t('Mot de passe','Password'));
     text('.primary',activation ? t('Activer mon compte','Activate account') : t('Se connecter','Sign in'));
     text('#toggle',activation ? t('Retour à la connexion','Back to sign in') : t('Première connexion','First sign-in'));
+    el('#recover').hidden=activation;
+    el('#toggle').hidden=!activation&&!['localhost','127.0.0.1'].includes(location.hostname)&&location.search!=='?setup';
+    if (activation) el('#otp-box').hidden=true;
+    text('#code-title',recovery?t('Code de secours','Recovery code'):t('Code d’activation à usage unique','Single-use activation code'));
+    if(recovery){
+      text('#form-title',t('Récupérer mon accès','Recover access'));
+      text('#hint',t('Utilise un code de secours et un nouveau mot de passe de 15 caractères minimum. Cette opération réinitialise la double authentification et tous les codes.','Use a recovery code and a new password of at least 15 characters. This resets two-factor authentication and all codes.'));
+      text('.primary',t('Réinitialiser','Reset password'));
+    }
   }
   function translate() {
     lang = resolveLanguage(el('#locale').value,navigator.languages);
@@ -29,6 +38,7 @@
     });
     showForm();
     if (report) render();
+    document.dispatchEvent(new Event('adminlanguage'));
   }
   function rows(selector, items) {
     const container = el(selector);
@@ -67,7 +77,7 @@
     text('#mail',number(sum('email')));
     const series = Array.from({length:days},(_,i) => {
       const day = new Date(Date.parse(time) - (days-i-1)*86400000).toISOString().slice(0,10);
-      return [fmt(day),sum('page',null,day)];
+      return [fmt(day),sum(el('#chart').value,null,day)];
     });
     const peak = Math.max(1,...series.map(([,n]) => n));
     el('#plot').replaceChildren();
@@ -94,11 +104,21 @@
     rows('#countries',ranked('country',id => countries.of(id) || id));
     rows('#devices',ranked('device',id => id === 'mobile' ? t('Mobile et tablette','Mobile and tablet') : t('Ordinateur','Desktop')));
     rows('#languages',ranked('lang',id => id === 'fr' ? t('Français','French') : t('Anglais','English')));
+    text('#unique',number(sum('unique','daily',time.slice(0,10))));
+    const {accounts,tickets,sales}=report.activity||{accounts:0,tickets:0,sales:{}};
+    text('#activity',t('Comptes actifs','Active accounts')+' · '+number(accounts)+'   /   '+t('Demandes ouvertes','Open tickets')+' · '+number(tickets));
+    text('#sales',Object.entries(sales).map(([currency,amount])=>new Intl.NumberFormat(lang,{style:'currency',currency}).format(amount/100)).join(' · ')||'—');
+    rows('#sources',ranked('source',id=>({direct:t('Direct ou interne','Direct or internal'),social:t('Réseaux sociaux','Social'),search:t('Recherche','Search'),other:t('Autres sites','Other sites')})[id]||id));
+    const titleOf=id=>projects.find(p=>p.id===id)?.title[lang==='fr'?0:1]||id;
+    rows('#downloads',ranked('download',titleOf));
+    rows('#deliveries',ranked('delivery',titleOf));
     text('#stamp',t('Mis à jour le ','Updated ') + new Date(time).toLocaleString(lang));
   }
   function lock() {
     version++;
     report = null;
+    document.dispatchEvent(new Event('adminlocked'));
+    text('#unique','');
     panel.hidden = el('#out').hidden = true;
     for (const box of panel.querySelectorAll('article > div, article > strong')) box.replaceChildren();
     text('#stamp','');
@@ -119,13 +139,15 @@
       const response = await fetch('/api/admin?days=' + el('#range').value,{cache:'no-store'});
       if (request !== version) return;
       if (response.status === 401) { lock(); return; }
-      if (!response.ok) throw Error();
+        if (!response.ok) throw Error();
       const next = await response.json();
       if (request !== version) return;
       report = next;
+      if(next.titles)projects.splice(0,projects.length,...next.titles);
       render();
       el('.login').hidden = true;
       panel.hidden = el('#out').hidden = false;
+      document.dispatchEvent(new Event('adminready'));
     } catch {
       if (request !== version) return;
       if (!report) lock();
@@ -133,7 +155,11 @@
       msg(error(503));
     } finally { el('#refresh').disabled = false; }
   }
-  el('#toggle').onclick = () => { activation = !activation; form.reset(); msg(''); showForm(); };
+  el('#toggle').onclick = () => { activation = !activation; recovery=false; form.reset(); msg(''); showForm(); };
+  el('#recover').onclick = () => { activation=recovery=true; form.reset();msg('');showForm(); };
+  document.addEventListener('expired',lock);
+  el('#chart').onchange=()=>{if(report)render();};
+  el('[data-tab="report"]').addEventListener('click',()=>{if(report)load();});
   form.onsubmit = async event => {
     event.preventDefault();
     const password = el('#password').value;
@@ -142,10 +168,15 @@
     }
     el('.primary').disabled = el('#toggle').disabled = true;
     try {
-      const res = await post({action:activation?'activate':'login',code:el('#code').value.trim(),password});
+      const res = await post({action:recovery?'recover':activation?'activate':'login',code:el('#code').value.trim(),password,otp:el('#otp').value.trim()});
+      if(res.status===428){
+        el('#otp-box').hidden=false;el('#otp').focus();return;
+      }
       if (!res.ok) { msg(error(res.status)); return; }
       form.reset();
+      if(recovery){recovery=activation=false;showForm();msg(t('Mot de passe réinitialisé. Connecte-toi.','Password reset. Sign in.'));return;}
       activation = false;
+      el('#otp-box').hidden=true;
       showForm();
       await load();
     } catch { msg(error(503)); }

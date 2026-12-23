@@ -10,10 +10,13 @@
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/images/vol-dakar.webp" as="image">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
   <script defer src="language.js"></script>
   <script defer src="site.js"></script>
   <script defer src="measure.js"></script>
   <script defer src="projects.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="catalog.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -41,7 +44,8 @@
         <a href="#accueil" data-en="Home" aria-current="location">Accueil</a>
         <a href="#projets" data-en="Projects">Projets</a>
         <button data-gallery data-en="Gallery">Galerie</button>
-        <a href="#a-propos" data-en="About">À propos</a>
+        <a href="/dakar">Dakar</a>
+        <a href="/news" data-en="News">Actualités</a>
         <a href="support/">Support</a>
       </nav>
       <div class="tools">
@@ -56,8 +60,8 @@
             <button lang="en" data-lang="en" aria-pressed="false">English</button>
           </div>
         </div>
-        <a class="github" href="https://github.com/cpteale" target="_blank" rel="noopener">
-          <svg class="icon"><use href="#github"/></svg>GitHub<svg class="icon external"><use href="#diagonal"/></svg>
+        <a class="github member-link" href="/account">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-en="My account">Espace client</span>
         </a>
         <button class="toggle" aria-controls="navigation" aria-label="Menu" aria-expanded="false">
           <svg class="icon"><use href="#menu"/></svg>
@@ -106,9 +110,16 @@
       <div class="grid"></div>
       <noscript>FSim Replay · Dakar, la ville · Dakar-Yoff (GOOY) · Livrées PMDG · Overhead 777 · FlightSim Bridge</noscript>
     </section>
+    <section class="wrap news-home">
+      <div class="section-head"><h2 data-en="News">Actualités</h2><a href="/news" class="gallery-link" data-en="All news →">Toute l’actualité →</a></div>
+      <div id="news-feed"></div>
+    </section>
     <section class="about" id="a-propos" aria-labelledby="about-title">
       <div class="wrap about-inner">
-        <img src="assets/images/gooy-2.webp" loading="lazy" alt="Dakar-Yoff en approche dans MSFS" data-alt="Approaching Dakar-Yoff in MSFS" width="1600" height="900">
+        <div class="flight-film">
+          <img src="assets/images/gooy-2.webp" loading="lazy" alt="Dakar-Yoff en approche dans MSFS" data-alt="Approaching Dakar-Yoff in MSFS" width="1600" height="900">
+          <video src="/assets/video/reel.mp4" controls playsinline muted preload="metadata" aria-label="FSim Replay"></video>
+        </div>
         <div>
           <p class="eyebrow" data-en="About">À propos</p>
           <h2 id="about-title" data-en="Behind CPTEALE">Derrière CPTEALE</h2>
@@ -121,13 +132,16 @@
   </main>
   <footer class="wrap">
     <a class="brand" href="#accueil"><img src="assets/cpteale.svg" alt="CPTEALE" width="940" height="770"></a>
+    <a class="footer-git" href="/#a-propos" data-en="About">À propos</a>
+    <a class="footer-git" href="/account" data-en="My account">Espace client</a>
     <a class="footer-git" href="support/">Support</a>
     <a class="footer-git" href="https://github.com/cpteale" target="_blank" rel="noopener">GitHub <svg class="icon external"><use href="#diagonal"/></svg></a>
     <a class="to-top" href="#accueil"><span data-en="Back to top">Haut de page</span><svg class="icon"><use href="#down"/></svg></a>
   </footer>
   <details class="wrap privacy">
-    <summary data-en="Audience measurement">Mesure d’audience</summary>
-    <p data-en="For the past 30 days we count page views, project opens and email clicks. Page totals are also broken down by country, device type and language. We use no analytics cookies. To limit abuse, a temporary code derived from the IP address is kept separately from the counters. The statistics database stores no raw IP addresses.">Sur les 30 derniers jours, nous comptons les pages vues, les fiches ouvertes et les clics e-mail. Nous ventilons aussi les vues par pays, appareil et langue, sans cookie de mesure. Pour limiter les abus, un code temporaire dérivé de l’adresse IP est conservé séparément des compteurs. La base de statistiques ne conserve pas l’adresse IP en clair.</p>
+    <summary data-en="Privacy and audience measurement">Confidentialité et mesure d’audience</summary>
+    <p data-en="We count views, project visits, email and download clicks, and customer download links issued for 30 days. Totals include country, language, device and traffic source. Daily estimates use a temporary code derived from the network address and browser. We use no analytics cookies and store no raw IP address in the statistics database.">Sur 30 jours, nous comptons les vues, les fiches consultées, les clics e-mail et de téléchargement et les liens de téléchargement remis aux clients. Les totaux sont regroupés par pays, langue, appareil et provenance. Un code temporaire dérivé de l’adresse réseau et du navigateur sert à estimer les visiteurs par jour. La mesure n’utilise aucun cookie et la base de statistiques ne conserve aucune adresse IP en clair.</p>
+    <p data-en="The site remembers your language on this device. Private areas use an eight-hour login cookie. CPTEALE stores your username, assigned products and support messages to provide account services. Contact support to request a correction or deletion. Never send passwords or licences in support messages.">Le site mémorise votre choix de langue sur cet appareil. Les espaces privés utilisent un cookie de connexion de huit heures. CPTEALE conserve votre identifiant, les produits attribués et les échanges d’assistance pour gérer votre compte. Pour une correction ou une suppression, contactez le support. Ne transmettez ni mot de passe ni licence dans vos messages.</p>
   </details>
   <dialog id="viewer" aria-labelledby="viewer-title">
     <div class="dialog-top">

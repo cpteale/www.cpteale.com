@@ -1,4 +1,4 @@
-const asset = name => 'assets/images/' + name + '.webp';
+const asset = photoUrl;
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>';
 const step = (index, change, total) => (index + change + total) % total;
 const twoDigits = n => String(n).padStart(2, '0');
@@ -73,20 +73,17 @@ function renderProjects() {
     button.setAttribute('aria-pressed', button.dataset.category === filter);
   });
   $('.grid').replaceChildren(...shown.map(project => {
-    const card = document.createElement('button');
+    const card = document.createElement('a');
     card.className = 'card';
     card.dataset.id = project.id;
-    card.setAttribute('aria-haspopup', 'dialog');
-    card.innerHTML = `
-      <span class="cover">
-        <img alt="" loading="lazy" src="${asset(project.cover)}">
-        <span class="category">${icon(project.category)}${t(categories[project.category])}</span>
-      </span>
-      <span class="card-copy">
-        <span class="card-title">${t(project.title)}${icon('diagonal')}</span>
-        <span class="summary">${t(project.summary)}</span>
-      </span>`;
-    card.addEventListener('click', () => openViewer(project));
+    card.href = '/products/'+project.id;
+    card.innerHTML = '<span class="cover"><img alt="" loading="lazy"><span class="category"></span></span><span class="card-copy"><span class="card-title"></span><span class="summary"></span></span>';
+    $('img',card).src=asset(project.cover);
+    $('.category',card).innerHTML=icon(project.category)+t(categories[project.category]);
+    $('.card-title',card).textContent=t(project.title);
+    $('.card-title',card).insertAdjacentHTML('beforeend',icon('diagonal'));
+    $('.summary',card).textContent=t(project.summary);
+    $('.cover',card).append(badge(project));
     return card;
   }));
   $('#results').textContent = shown.length + t([' projet', ' project']) + (shown.length === 1 ? '' : 's');
@@ -124,6 +121,7 @@ function setGallery(large) {
 }
 
 function openViewer(project) {
+  if(!projects.length)return;
   const items = project ? [project] : projects;
   photos = items.flatMap(p => p.images.map(image => ({project: p, image})));
   $('.detail').replaceChildren();
@@ -200,22 +198,25 @@ navigation(viewer, diff => showPhoto(step(photo, diff, photos.length)));
 function renderHome() {
   showSlide(slide);
   renderProjects();
+  newsFeed($('#news-feed'),bulletins.slice(0,3));
+  $('.news-home').hidden=!bulletins.length;
 }
 
 document.addEventListener('localechange', renderHome);
+document.addEventListener('catalogready',renderHome);
 renderHome();
 
 if (location.hash === '#galerie') {
   history.replaceState(null, '', location.pathname + location.search);
-  openViewer();
+  catalogLoaded.then(()=>openViewer());
 }
 
 const navLinks = $$('nav a[href^="#"]');
 function updateHeader() {
   header.classList.toggle('solid', window.scrollY > 24);
   const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
-  const active = bottom ? navLinks.at(-1) : navLinks.findLast(link =>
-    $(link.hash).getBoundingClientRect().top <= header.offsetHeight + 20);
+  const active = bottom ? null : navLinks.findLast(link =>
+    $(link.hash)?.getBoundingClientRect().top <= header.offsetHeight + 20);
   for (const link of navLinks) {
     if (active === link) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');

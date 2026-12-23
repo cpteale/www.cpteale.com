@@ -9,7 +9,8 @@ const contentTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4'
 };
 
 const port = Number(process.env.PORT || 5173);
@@ -33,7 +34,7 @@ createServer(async (req, res) => {
       for (const {key,value} of rule.headers) res.setHeader(key,value);
     }
   }
-  if (['/api/admin','/api/measure'].includes(path)) {
+  if (/^\/api\/(admin|measure|catalog|manage|account)$/.test(path)) {
     if (!api) return res.writeHead(req.method === 'GET' ? 401 : 503).end();
     const request = new Request('http://127.0.0.1:' + port + req.url, {
       method:req.method,headers:req.headers,
@@ -41,12 +42,14 @@ createServer(async (req, res) => {
     });
     const response = await api(path.slice(5))(request);
     res.writeHead(response.status, Object.fromEntries(response.headers));
-    return res.end(await response.text());
+    return res.end(Buffer.from(await response.arrayBuffer()));
   }
-  const file = path === '/' ? 'index.html'
+  const file = /^\/products\/[a-z0-9-]+\/?$/.test(path) ? 'dist/product.html'
+    : /^\/(news|account|dakar)\/?$/.test(path) ? 'dist/'+path.split('/')[1]+'.html'
+    : path === '/' ? 'index.html'
     : /^\/(support|admin)\/?$/.test(path) ? path.split('/')[1] + '/index.html' : path.slice(1);
   const type = contentTypes[extname(file)];
-  const allowed = /^(((support|admin)\/)?index\.html|(style|support|admin)\.css|(app|projects|site|support|language|admin|measure)\.js|assets\/(?:images\/|fonts\/)?[\w-]+\.\w+)$/.test(file);
+  const allowed = /^(dist\/(product|news|dakar|account)\.html|((support|admin)\/)?index\.html|(style|support|admin|studio|pages)\.css|(app|projects|site|support|language|admin|measure|studio|pages|content|catalog|account)\.js|assets\/(?:images\/|fonts\/|video\/)?[\w-]+\.\w+)$/.test(file);
   if (allowed && type) {
     try {
       const body = await readFile(new URL(file, import.meta.url));

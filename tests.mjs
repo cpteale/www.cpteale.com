@@ -19,12 +19,12 @@ test('manual language overrides browser language', () => {
 });
 
 test('all local resources load on each page', () => {
-  for (const file of ['index.html', 'support/index.html', 'admin/index.html']) {
-    const page = readFileSync(file, 'utf8');
+  for (const file of ['index.html', 'support/index.html', 'admin/index.html','products/dakar.html','news.html','account.html','dakar.html']) {
+    const page = readFileSync('dist/'+file, 'utf8');
     for (const [, path] of page.matchAll(/(?:href|src)="([^"#?]+)"/g)) {
       if (/^(mailto:|https:)/.test(path)) continue;
-      const target = new URL(path, new URL(file, import.meta.url));
-      assert.ok(existsSync(target), path);
+      const target = 'dist'+new URL(path, 'https://www.cpteale.com/'+file).pathname;
+      assert.ok(existsSync(target)||existsSync(target+'.html'), path);
     }
   }
 });

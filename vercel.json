@@ -2,6 +2,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "crons": [{"path":"/api/backup","schedule":"0 4 * * *"}],
+  "rewrites": [{"source":"/products/:id","destination":"/product"}],
   "headers": [
     {
       "source": "/(.*)",
@@ -13,7 +15,7 @@
       ]
     },
     {
-      "source": "/admin(.*)",
+      "source": "/(admin|account)(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "private, no-store" }

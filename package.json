@@ -2,13 +2,16 @@
   "name": "cpteale",
   "private": true,
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
+    "dev": "node build.mjs && node server.mjs",
+    "start": "node build.mjs && node server.mjs",
     "build": "node build.mjs",
-    "check": "node --check site.js && node --check projects.js && node --check app.js && node --check support.js && node --check server.mjs && node --check admin.js && node --check measure.js && node --test tests.mjs tests-admin.mjs"
+    "check": "node build.mjs && node --check site.js && node --check projects.js && node --check app.js && node --check support.js && node --check server.mjs && node --check admin.js && node --check measure.js && node --check pages.js && node --check studio.js && node --check account.js && node --check catalog.js && node --test tests.mjs tests-admin.mjs"
   },
   "dependencies": {
-    "@neondatabase/serverless": "1.2.2"
+    "@neondatabase/serverless": "1.2.2",
+    "@vercel/blob": "3.0.1",
+    "otpauth": "9.6.0",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4"

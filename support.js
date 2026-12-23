@@ -1,9 +1,10 @@
 const product = $('#product');
 const general = product.options[0];
 const requestedId = new URLSearchParams(location.search).get('product');
+let selectedByUser=false;
 
 function renderSupport() {
-  const selected = product.value || (product.options.length === 1 ? requestedId : '');
+  const selected = selectedByUser ? product.value : requestedId;
   product.replaceChildren(general, ...projects.map(p => new Option(t(p.title), p.id)));
   if (projects.some(p => p.id === selected)) product.value = selected;
   prepareEmail();
@@ -23,6 +24,7 @@ function prepareEmail() {
     '&body=' + encodeURIComponent(body.replaceAll('\n', '\r\n'));
 }
 
-product.addEventListener('change', prepareEmail);
+product.addEventListener('change', () => {selectedByUser=true;prepareEmail();});
 document.addEventListener('localechange', renderSupport);
+document.addEventListener('catalogready', renderSupport);
 renderSupport();

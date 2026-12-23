@@ -8,9 +8,11 @@
   <title>CPTEALE · Administration</title>
   <link rel="icon" href="../assets/cpteale.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../admin.css">
+  <link rel="stylesheet" href="../studio.css">
   <script defer src="../language.js"></script>
   <script defer src="../projects.js"></script>
   <script defer src="../admin.js"></script>
+  <script defer src="../studio.js"></script>
 </head>
 <body>
   <header>
@@ -35,7 +37,7 @@
         <h1 id="form-title"></h1>
         <p id="hint"></p>
         <label id="setup" hidden>
-          <span data-en="Single-use activation code">Code d’activation à usage unique</span>
+          <span id="code-title" data-en="Single-use activation code">Code d’activation à usage unique</span>
           <input id="code" autocomplete="off" maxlength="128" spellcheck="false">
         </label>
         <label><span id="password-label"></span>
@@ -44,11 +46,25 @@
         <label id="confirm" hidden><span data-en="Confirm password">Confirmer le mot de passe</span>
           <input type="password" autocomplete="new-password" maxlength="200">
         </label>
+        <label id="otp-box" hidden><span data-en="Authenticator code">Code de l’application d’authentification</span>
+          <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </label>
         <button class="primary" type="submit"></button>
+        <button type="button" id="recover" data-en="Use a recovery code">Utiliser un code de secours</button>
         <button id="toggle" type="button"></button>
       </form>
     </section>
     <section id="dashboard" hidden>
+      <nav class="sections">
+        <button data-tab="report" data-en="Statistics">Statistiques</button>
+        <button data-tab="products" data-en="Products">Produits</button>
+        <button data-tab="news" data-en="News">Actualités</button>
+        <button data-tab="clients" data-en="Customers">Clients</button>
+        <button data-tab="tickets">Support</button>
+        <button data-tab="security" data-en="Security">Sécurité</button>
+      </nav>
+      <div id="workspace" hidden></div>
+      <div id="report">
       <div class="tag" data-en="Website traffic">Audience du site</div>
       <div class="heading">
         <h1 data-en="Statistics">Statistiques</h1>
@@ -68,7 +84,12 @@
         <article><span data-en="Email clicks">Clics e-mail</span><strong id="mail"></strong></article>
       </div>
       <div class="grid">
-        <article><h2 data-en="Daily page views">Pages vues par jour</h2>
+        <article>
+          <select id="chart" aria-label="Graphique / Chart">
+            <option value="page" data-en="Daily page views">Pages vues par jour</option>
+            <option value="unique" data-en="Daily visitor estimates">Visiteurs estimés par jour</option>
+            <option value="project" data-en="Daily project views">Fiches ouvertes par jour</option>
+          </select>
           <div id="plot"></div><div id="dates"></div>
         </article>
         <article><h2 data-en="Most viewed projects">Projets consultés</h2><div id="popular"></div></article>
@@ -77,8 +98,17 @@
           <div id="devices"></div><hr><div id="languages"></div>
         </article>
       </div>
+      <div class="grid">
+        <article><h2 data-en="Estimated unique visitors today (UTC)">Visiteurs uniques estimés aujourd’hui (UTC)</h2><strong id="unique"></strong><p data-en="Daily estimate based on network and browser.">Estimation journalière par réseau et navigateur.</p></article>
+        <article><h2 data-en="Traffic sources">Provenance des visites</h2><div id="sources"></div></article>
+        <article><h2 data-en="Download clicks">Clics de téléchargement</h2><div id="downloads"></div></article>
+        <article><h2 data-en="Customer download links issued">Liens de téléchargement remis aux clients</h2><div id="deliveries"></div></article>
+        <article><h2 data-en="Current customer activity">Activité client actuelle</h2><strong id="activity"></strong></article>
+        <article><h2 data-en="Amounts recorded on current grants">Montants déclarés sur les accès actuels</h2><strong id="sales"></strong><p data-en="Manual entries, all dates combined.">Saisie manuelle, toutes dates confondues.</p></article>
+      </div>
       <p id="stamp"></p>
       <p data-en="UTC calendar days. Counts reflect activity since tracking began. Email clicks do not confirm that a message was sent.">Jours calendaires en UTC. Les compteurs démarrent à l’activation de la mesure. Un clic e-mail ne confirme pas l’envoi du message.</p>
+      </div>
     </section>
   </main>
 </body>
