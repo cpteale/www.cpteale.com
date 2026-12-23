@@ -1,10 +1,10 @@
 # CPTEALE
 
-Page d’accueil bilingue consacrée aux projets de simulation de vol de CPTEALE. Le site est statique et se consulte sans compilation. La boutique reste prévue pour une prochaine étape.
+Site bilingue consacré aux projets de simulation de vol de CPTEALE. Les pages publiques sont statiques. Les statistiques et la connexion privée utilisent deux fonctions serveur. La boutique reste prévue pour une prochaine étape.
 
 ## Aperçu
 
-Lancer `npm run dev` avec Node.js 22 ou plus récent. Le serveur de développement écoute sur [127.0.0.1:5173](http://127.0.0.1:5173) et propose le [centre d’aide](http://127.0.0.1:5173/support/). La variable d’environnement `PORT` permet de choisir un autre port. Aucune dépendance à installer.
+Avec Node.js 22 ou plus récent, exécuter `npm ci` puis `npm run dev`. Le serveur de développement écoute sur [127.0.0.1:5173](http://127.0.0.1:5173) et propose le [centre d’aide](http://127.0.0.1:5173/support/). La variable d’environnement `PORT` permet de choisir un autre port. Définir `CPTEALE_TEST_ACCESS` avec un code de test éphémère pour activer localement l’administration sur une base en mémoire.
 
 La commande `npm run check` vérifie la syntaxe, les liens locaux, les images du catalogue et la détection des langues.
 
@@ -31,4 +31,10 @@ Les quatre illustrations de couverture sont décrites dans [Visuels](VISUELS.md)
 
 ## Fichiers du site
 
-Exécuter `npm run build` puis publier le contenu de `dist/`. Le serveur Node sert uniquement à prévisualiser le site sur la machine de développement. Le dossier de préparation `.preview/` et les sources de documentation restent en dehors du déploiement.
+Installer les dépendances avec `npm ci`. Exécuter `npm run check` puis `npm run build`. Déployer le projet Vercel à partir de la racine du dépôt, avec les fonctions de `api/` et la configuration de `vercel.json`. Une archive statique de `dist/` seule ne fournit pas les fonctions serveur.
+
+## Administration
+
+La page `/admin` est réservée au propriétaire. La fonction de connexion et celle de mesure utilisent une base Neon dédiée, fournie par la variable serveur `CPTEALE_DATABASE_URL` ou `DATABASE_URL`. La variable sensible `CPTEALE_SETUP_HASH` contient l’empreinte SHA-256 en hexadécimal d’un code aléatoire privé de 32 octets encodé en hexadécimal. Ne jamais publier le code ou les variables. La première activation avec ce code crée le compte unique, puis toute nouvelle activation est refusée. Une nouvelle connexion remplace la session précédente. La session expire après huit heures.
+
+Les compteurs sont agrégés par jour UTC sur 30 jours. Un clic e-mail ne prouve pas un envoi. Les pages vues ne sont pas des visiteurs uniques. La mesure est désactivée en local et quand le navigateur indique GPC ou Do Not Track. Les tests utilisent une base PostgreSQL en mémoire indépendante.

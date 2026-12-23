@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>CPTEALE · Administration</title>
+  <link rel="icon" href="../assets/cpteale.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../admin.css">
+  <script defer src="../language.js"></script>
+  <script defer src="../projects.js"></script>
+  <script defer src="../admin.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../"><img src="../assets/cpteale.svg" width="80" height="66" alt="CPTEALE"></a>
+    <span data-en="Administration">Administration</span>
+    <select aria-label="Langue / Language" id="locale">
+      <option value="auto" data-en="Automatic">Automatique</option>
+      <option value="fr">Français</option><option value="en">English</option>
+    </select>
+    <button id="out" hidden data-en="Sign out">Déconnexion</button>
+  </header>
+  <main>
+    <p role="status" aria-live="polite" id="message"></p>
+    <section class="login" hidden>
+      <div class="photo">
+        <div class="track"></div>
+        <span>CPTEALE &nbsp; / &nbsp; GOOY</span>
+        <strong>Dakar · Sénégal</strong>
+      </div>
+      <form method="post" action="/api/admin" autocomplete="on">
+        <div class="tag" data-en="Private access">Accès privé</div>
+        <h1 id="form-title"></h1>
+        <p id="hint"></p>
+        <label id="setup" hidden>
+          <span data-en="Single-use activation code">Code d’activation à usage unique</span>
+          <input id="code" autocomplete="off" maxlength="128" spellcheck="false">
+        </label>
+        <label><span id="password-label"></span>
+          <input id="password" type="password" autocomplete="current-password" minlength="15" maxlength="200" required>
+        </label>
+        <label id="confirm" hidden><span data-en="Confirm password">Confirmer le mot de passe</span>
+          <input type="password" autocomplete="new-password" maxlength="200">
+        </label>
+        <button class="primary" type="submit"></button>
+        <button id="toggle" type="button"></button>
+      </form>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="tag" data-en="Website traffic">Audience du site</div>
+      <div class="heading">
+        <h1 data-en="Statistics">Statistiques</h1>
+        <div class="filters">
+          <select id="range" aria-label="Période / Period">
+            <option value="7" data-en="Last 7 days">7 derniers jours</option>
+            <option value="14" data-en="Last 14 days">14 derniers jours</option>
+            <option value="30" data-en="Last 30 days">30 derniers jours</option>
+          </select>
+          <button id="refresh" data-en="Refresh">Actualiser</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <article><span data-en="Page views">Pages vues</span><strong id="views"></strong></article>
+        <article><span data-en="Project opens">Fiches ouvertes</span><strong id="opens"></strong></article>
+        <article><span data-en="Support views">Vues du support</span><strong id="help"></strong></article>
+        <article><span data-en="Email clicks">Clics e-mail</span><strong id="mail"></strong></article>
+      </div>
+      <div class="grid">
+        <article><h2 data-en="Daily page views">Pages vues par jour</h2>
+          <div id="plot"></div><div id="dates"></div>
+        </article>
+        <article><h2 data-en="Most viewed projects">Projets consultés</h2><div id="popular"></div></article>
+        <article><h2 data-en="Top countries">Principaux pays</h2><div id="countries"></div></article>
+        <article><h2 data-en="Devices and languages">Appareils et langues</h2>
+          <div id="devices"></div><hr><div id="languages"></div>
+        </article>
+      </div>
+      <p id="stamp"></p>
+      <p data-en="UTC calendar days. Counts reflect activity since tracking began. Email clicks do not confirm that a message was sent.">Jours calendaires en UTC. Les compteurs démarrent à l’activation de la mesure. Un clic e-mail ne confirme pas l’envoi du message.</p>
+    </section>
+  </main>
+</body>
+</html>

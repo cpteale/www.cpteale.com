@@ -1,0 +1,9 @@
+.preview/
+.env*
+dist/
+node_modules/
+tests*.mjs
+server.mjs
+*.md
+tools/
+assets/cpteale.svg

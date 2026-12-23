@@ -95,3 +95,4 @@ const projects = [
     ]
   }
 ];
+if (typeof module !== 'undefined') module.exports = projects;

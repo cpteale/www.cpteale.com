@@ -5,6 +5,12 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "check": "node --check site.js && node --check projects.js && node --check app.js && node --check support.js && node --check server.mjs && node --test tests.mjs"
+    "check": "node --check site.js && node --check projects.js && node --check app.js && node --check support.js && node --check server.mjs && node --check admin.js && node --check measure.js && node --test tests.mjs tests-admin.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

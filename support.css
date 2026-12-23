@@ -41,8 +41,8 @@
 .email-note a:hover { color: var(--orange) }
 .faq { margin-top: clamp(24px, 2.55vw, 42px) }
 .faq h2 { margin-bottom: 20px }
-details { border-top: 1px solid var(--line) }
-details:last-child { border-bottom: 1px solid var(--line) }
+.faq details { border-top: 1px solid var(--line) }
+.faq details:last-child { border-bottom: 1px solid var(--line) }
 summary {
   cursor: pointer; display: flex; align-items: center; justify-content: space-between;
   font-size: 17px; font-weight: 700; gap: 16px; padding-block: 22px; list-style: none;

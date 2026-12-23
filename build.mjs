@@ -4,7 +4,8 @@ import './logo.mjs';
 // Only the files used by the public website belong in the deployment.
 const files = [
   'index.html', 'style.css', 'support/index.html', 'support.css',
-  'app.js', 'language.js', 'site.js', 'support.js', 'projects.js',
+  'app.js', 'language.js', 'site.js', 'support.js', 'projects.js', 'measure.js',
+  'admin/index.html', 'admin.css', 'admin.js',
   'assets/cpteale.svg', 'assets/fonts/manrope.woff2', 'assets/fonts/OFL.txt',
   'assets/images'
 ];

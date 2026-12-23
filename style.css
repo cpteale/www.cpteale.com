@@ -223,6 +223,11 @@ footer { padding-block: 38px; gap: 28px; color: var(--muted); font-size: 14px; f
 footer .brand { height: 86px; margin-right: auto }
 .footer-git, .to-top { gap: 7px }
 .to-top .icon { width: 17px }
+.privacy { margin-top: -10px; padding-bottom: 24px; font-size: 13px; color: var(--muted) }
+.privacy summary { display: list-item; padding: 0; cursor: pointer; list-style: disclosure-closed; font: inherit }
+.privacy[open] summary { list-style: disclosure-open }
+.privacy summary::after { display: none }
+.privacy p { margin: 12px 0 0; max-width: 92ch; line-height: 1.65 }
 
 /* Project details and screenshots */
 dialog {

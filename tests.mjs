@@ -18,8 +18,8 @@ test('manual language overrides browser language', () => {
   assert.equal(resolveLanguage('fr', ['en-US']), 'fr');
 });
 
-test('all local resources load in both pages', () => {
-  for (const file of ['index.html', 'support/index.html']) {
+test('all local resources load on each page', () => {
+  for (const file of ['index.html', 'support/index.html', 'admin/index.html']) {
     const page = readFileSync(file, 'utf8');
     for (const [, path] of page.matchAll(/(?:href|src)="([^"#?]+)"/g)) {
       if (/^(mailto:|https:)/.test(path)) continue;
