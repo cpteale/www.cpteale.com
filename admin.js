@@ -99,7 +99,9 @@
     el('#dates').replaceChildren(series[0][0],point,series.at(-1)[0]);
     const ranked = (key,names) => [...new Set(events.filter(e => e.metric === key).map(e => e.label))]
       .map(id => [names(id),sum(key,id)]).sort((a,b) => b[1]-a[1]);
-    rows('#popular',ranked('project',id => projects.find(p=>p.id===id)?.title[lang==='fr'?0:1] || id));
+    const titles = new Map((report.titles || []).map(p => [p.id, t(...p.title)]));
+    const titleOf = id => titles.get(id) || id;
+    rows('#popular',ranked('project',titleOf));
     const countries = new Intl.DisplayNames([lang],{type:'region'});
     rows('#countries',ranked('country',id => countries.of(id) || id));
     rows('#devices',ranked('device',id => id === 'mobile' ? t('Mobile et tablette','Mobile and tablet') : t('Ordinateur','Desktop')));
@@ -109,7 +111,6 @@
     text('#activity',t('Comptes actifs','Active accounts')+' · '+number(accounts)+'   /   '+t('Demandes ouvertes','Open tickets')+' · '+number(tickets));
     text('#sales',Object.entries(sales).map(([currency,amount])=>new Intl.NumberFormat(lang,{style:'currency',currency}).format(amount/100)).join(' · ')||'—');
     rows('#sources',ranked('source',id=>({direct:t('Direct ou interne','Direct or internal'),social:t('Réseaux sociaux','Social'),search:t('Recherche','Search'),other:t('Autres sites','Other sites')})[id]||id));
-    const titleOf=id=>projects.find(p=>p.id===id)?.title[lang==='fr'?0:1]||id;
     rows('#downloads',ranked('download',titleOf));
     rows('#deliveries',ranked('delivery',titleOf));
     text('#stamp',t('Mis à jour le ','Updated ') + new Date(time).toLocaleString(lang));
@@ -139,11 +140,10 @@
       const response = await fetch('/api/admin?days=' + el('#range').value,{cache:'no-store'});
       if (request !== version) return;
       if (response.status === 401) { lock(); return; }
-        if (!response.ok) throw Error();
+      if (!response.ok) throw Error();
       const next = await response.json();
       if (request !== version) return;
       report = next;
-      if(next.titles)projects.splice(0,projects.length,...next.titles);
       render();
       el('.login').hidden = true;
       panel.hidden = el('#out').hidden = false;

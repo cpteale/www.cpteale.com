@@ -75,7 +75,11 @@
       const box=el('div','','fields');form.append(box);
       textInputs[key]=[fr+' · FR',en+' · EN'].map((label,i)=>field(box,label,item[key]?.[i],key==='title'?'text':'area',['title','summary','description','body'].includes(key)));
     }
-    const ids=new Set(['vol-dakar','dakar','cockpit','replay',...projects.flatMap(p=>[p.cover,...p.images.map(i=>i[0])]),...data.photos.map(p=>p.id),...(item.images||[]).map(i=>i[0]),item.cover].filter(Boolean));
+    // Both editors use the server's media library, independent of analytics labels.
+    const ids=new Set([
+      ...data.bundledImages, ...data.photos.map(p=>p.id),
+      ...(item.images||[]).map(i=>i[0]), item.cover
+    ].filter(Boolean));
     const media=card(t('Images','Images'),form);
     media.append(el('p',t('Ajoute une capture, puis choisis la couverture et les images de la galerie. Les images publiées sont accessibles par lien.','Add a screenshot, then choose the cover and gallery images. Published images are accessible by link.')));
     const imageSelectors=[];

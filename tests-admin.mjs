@@ -58,6 +58,18 @@ test('private dashboard and anonymous aggregate counts against PostgreSQL', asyn
   const items=await catalog();
   assert.equal(items.products.length,6);
   assert.equal(items.news.length,2);
+  // Refreshing the dashboard returns only titles. The editors still need every image.
+  for (const period of [7,14,30]){
+    const report=await (await read(cookie,'?days='+period)).json();
+    assert.equal(report.titles.length,items.products.length);
+    const library=await (await admin('list')).json();
+    assert.ok(library.bundledImages.includes('vol-dakar'));
+    const options=new Set([...library.bundledImages,...library.photos.map(p=>p.id)]);
+    for(const {draft} of library.posts){
+      assert.ok(options.has(draft.cover));
+      for(const [file] of draft.images||[])assert.ok(options.has(file));
+    }
+  }
   for(const [kind,original] of [['products',items.products[0]],['news',items.news[0]]]){
     const item={...original,id:'test-post',title:['Essai','Test']};
     const save=(mode,rev)=>admin('save',{item,kind,mode,rev});
@@ -75,6 +87,7 @@ test('private dashboard and anonymous aggregate counts against PostgreSQL', asyn
   }
   const jpeg=Buffer.from([255,216,255,224,255,217]).toString('base64');
   const photo=await (await admin('upload',{jpeg})).json();
+  assert.ok((await (await admin('list')).json()).photos.some(p=>p.id===photo.id));
   assert.equal((await call('catalog',null,'',origin,'?image='+photo.id)).status,200);
   const handle='pilote',slug='dakar';
   const invitation=await (await admin('invite',{handle})).json();
