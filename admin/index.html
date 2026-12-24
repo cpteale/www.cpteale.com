@@ -58,6 +58,7 @@
         <button data-tab="report" data-en="Statistics">Statistiques</button>
         <button data-tab="products" data-en="Products">Produits</button>
         <button data-tab="news" data-en="News">Actualités</button>
+        <button data-tab="links" data-en="Links">Liens</button>
         <button data-tab="clients" data-en="Customers">Clients</button>
         <button data-tab="tickets">Support</button>
         <button data-tab="security" data-en="Security">Sécurité</button>
@@ -88,6 +89,7 @@
             <option value="page" data-en="Daily page views">Pages vues par jour</option>
             <option value="unique" data-en="Daily visitor estimates">Visiteurs estimés par jour</option>
             <option value="project" data-en="Daily project views">Fiches ouvertes par jour</option>
+            <option value="link" data-en="Daily link clicks">Clics sur les liens par jour</option>
           </select>
           <div id="plot"></div><div id="dates"></div>
         </article>
@@ -100,6 +102,8 @@
       <div class="grid">
         <article><h2 data-en="Estimated unique visitors today (UTC)">Visiteurs uniques estimés aujourd’hui (UTC)</h2><strong id="unique"></strong><p data-en="Daily estimate based on network and browser.">Estimation journalière par réseau et navigateur.</p></article>
         <article><h2 data-en="Traffic sources">Provenance des visites</h2><div id="sources"></div></article>
+        <article><h2 data-en="Link clicks by product">Clics sur les liens des fiches</h2><div id="outbound"></div></article>
+        <article><h2 data-en="Visits through custom addresses">Passages par les adresses personnalisées</h2><div id="aliases"></div></article>
         <article><h2 data-en="Download clicks">Clics de téléchargement</h2><div id="downloads"></div></article>
         <article><h2 data-en="Customer download links issued">Liens de téléchargement remis aux clients</h2><div id="deliveries"></div></article>
         <article><h2 data-en="Current customer activity">Activité client actuelle</h2><strong id="activity"></strong></article>

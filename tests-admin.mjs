@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { PGlite } from '@electric-sql/pglite';
 import { createStore } from './lib/store.mjs';
 import { handler } from './lib/service.mjs';
 import { snapshot, decodeArchive, restore } from './lib/archive.mjs';
-import { unseal } from './lib/platform.mjs';
+import { seal, unseal } from './lib/platform.mjs';
 import { TOTP } from 'otpauth';
 import backup from './api/backup.mjs';
 
@@ -167,4 +168,131 @@ test('private dashboard and anonymous aggregate counts against PostgreSQL', asyn
   assert.equal((await call('admin',recovery)).status,204);
   assert.equal((await call('admin',recovery)).status,401);
   assert.equal((await call('admin',{...login,password:recovery.password})).status,204);
+});
+
+test('typed links, short addresses and custom addresses', async t => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  const store = await createStore(async (sql, params) => (await pg.query(sql,params)).rows);
+  const code = rnd(), password = rnd();
+  const key = createHash('sha256').update(code).digest('hex');
+  const on = section => handler(section,async()=>store,key);
+  const post = (section, body, cookie='') => on(section)(new Request(origin+'/api/'+section, {
+    method:'POST',headers:{'Content-Type':'application/json',origin,cookie},body:JSON.stringify(body)
+  }));
+  const cookie = (await post('admin',{action:'activate',password,code})).headers.get('set-cookie').split(';')[0];
+  const admin = (action,extra={}) => post('manage',{action,...extra},cookie);
+  const posts = async () => (await (await admin('list')).json()).posts;
+  const catalog = async () => (await (await on('catalog')(new Request(origin+'/api/catalog'))).json()).products;
+  const browser = {'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0','accept-language':'fr-FR,fr;q=0.9,en;q=0.5'};
+  const visit = (path,headers={},method='GET') => on('go')(new Request(origin+path,{method,headers:{...browser,...headers}}));
+  const to = async (...request) => {
+    const response = await visit(...request);
+    return response.status===302 ? response.headers.get('location') : response.status;
+  };
+  const totals = async () => Object.fromEntries((await (await on('admin')(new Request(origin+'/api/admin?days=7',{headers:{cookie}}))).json())
+    .rows.map(row=>[row.metric+' '+row.label,row.n]));
+  const english = {'accept-language':'en-GB,en;q=0.9'};
+  const site = ['https://fsimreplay.com/fr/','https://fsimreplay.com/'];
+
+  // The short address follows the first link, in the visitor's language.
+  assert.deepEqual((await catalog()).find(p=>p.id==='fsim-replay').links,[{type:'website',url:site}]);
+  assert.equal(await to('/go/fsim-replay'),site[0]);
+  assert.equal(await to('/go/fsim-replay',english),site[1]);
+  assert.equal(await to('/go/fsim-replay',{'accept-language':'de-DE,de;q=0.9'}),site[1]);
+  assert.equal(await to('/go/fsim-replay/website?lang=en'),site[1]);
+  // Vercel passes the route parameters as a query.
+  assert.equal(await to('/api/go?product=fsim-replay&link=website&lang=fr',english),site[0]);
+  // Without a matching link the address leads to the product page.
+  assert.equal(await to('/go/fsim-replay/buy'),'/products/fsim-replay');
+  assert.equal(await to('/go/dakar'),'/products/dakar');
+  for (const path of ['/go/unknown','/go/fsim-replay/other','/go/fsim-replay/website/more','/go','/api/go']) assert.equal(await to(path),404,path);
+  assert.equal((await visit('/go/fsim-replay',{},'POST')).status,405);
+  const missing = await visit('/go/unknown',english);
+  assert.match(missing.headers.get('cache-control'),/no-store/);
+  assert.match(await missing.text(),/Link not found/);
+  // Previews, scripts, privacy signals and prefetches are redirected without being counted.
+  for (const headers of [{'user-agent':'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)'},{'user-agent':'facebookexternalhit/1.1'},
+    {'user-agent':'curl/8.9.1'},{'user-agent':''},{dnt:'1'},{'sec-gpc':'1'},{'sec-purpose':'prefetch;prerender'}]) {
+    assert.equal(await to('/go/fsim-replay',headers),site[0]);
+  }
+  assert.equal(await to('/go/fsim-replay',{},'HEAD'),site[0]);
+  assert.equal((await totals())['link fsim-replay:website'],5);
+
+  const yoff = (await posts()).find(p=>p.slug==='dakar-yoff');
+  const save = (links,extra={}) => admin('save',{kind:'products',mode:'publish',rev:yoff.rev,item:{...yoff.draft,links,...extra}});
+  const file = 'https://example.com/gooy.zip';
+  for (const links of [[{type:'download',url:['http://example.com/gooy.zip','']}],[{type:'download',url:['',file]}],[{type:'store',url:[file,'']}],
+    [{type:'docs',url:[file,'']},{type:'docs',url:['https://example.com/guide','']}],[{type:'docs'}],file]) {
+    assert.equal((await save(links)).status,400,JSON.stringify(links));
+  }
+  assert.equal((await save([{type:'download',url:[file,'']},{type:'docs',url:['https://example.com/fr','https://example.com/en']}])).status,200);
+  assert.deepEqual((await catalog()).find(p=>p.id==='dakar-yoff').links,
+    [{type:'download',url:[file,file]},{type:'docs',url:['https://example.com/fr','https://example.com/en']}]);
+  assert.equal(await to('/go/dakar-yoff'),file);
+  assert.equal(await to('/go/dakar-yoff/docs',english),'https://example.com/en');
+
+  // Products stored before typed links, and an editor loaded before the change, keep working.
+  await pg.query(`UPDATE cp_posts SET live=(live-'links')||'{"action":"website","url":"https://fsimreplay.com/"}'::jsonb,
+    draft=(draft-'links')||'{"action":"buy","url":"https://example.com/shop"}'::jsonb WHERE slug='fsim-replay'`);
+  assert.deepEqual((await catalog()).find(p=>p.id==='fsim-replay').links,[{type:'website',url:site}]);
+  assert.equal(await to('/go/fsim-replay'),site[0]);
+  assert.deepEqual((await posts()).find(p=>p.slug==='fsim-replay').draft.links,[{type:'buy',url:['https://example.com/shop','https://example.com/shop']}]);
+  const city = (await posts()).find(p=>p.slug==='dakar');
+  const {links:unused,...former} = city.draft;
+  assert.equal((await admin('save',{kind:'products',mode:'publish',rev:city.rev,item:{...former,action:'buy',url:'https://example.com/dakar'}})).status,200);
+  assert.equal(await to('/go/dakar/buy'),'https://example.com/dakar');
+
+  const alias = (name,target,replace) => admin('alias',{name,target,replace});
+  assert.equal((await post('manage',{action:'alias',name:'replay',target:'/go/fsim-replay'})).status,401);
+  for (const name of ['news','admin','api','go','products','wp-admin','a','Replay','re play','-replay','replay.html']) {
+    assert.equal((await alias(name,'/go/fsim-replay')).status,400,name);
+  }
+  for (const target of ['http://example.com/','/news','/go/unknown','/products/unknown','/go/fsim-replay/website','javascript:alert(1)','']) {
+    assert.equal((await alias('replay',target)).status,400,target);
+  }
+  assert.equal((await alias('replay','/go/fsim-replay')).status,200);
+  assert.equal((await alias('replay','https://example.com/')).status,409);
+  assert.equal(await to('/replay'),site[0]);
+  assert.equal(await to('/api/go?alias=replay',english),site[1]);
+  assert.equal((await alias('replay','/products/fsim-replay',true)).status,200);
+  assert.equal(await to('/replay'),'/products/fsim-replay');
+  assert.equal((await alias('chat','https://example.com/chat')).status,200);
+  assert.equal(await to('/chat'),'https://example.com/chat');
+  for (const path of ['/unknown-address','/replay/more','/news','/']) assert.equal(await to(path),404,path);
+  const book = await (await admin('aliases')).json();
+  assert.deepEqual(book.aliases,[{name:'chat',target:'https://example.com/chat'},{name:'replay',target:'/products/fsim-replay'}]);
+  assert.ok(book.reserved.includes('news'));
+
+  // An unpublished product closes its short address and the custom addresses that follow it.
+  assert.equal((await alias('gooy','/go/dakar-yoff')).status,200);
+  assert.equal(await to('/gooy'),file);
+  const shown = (await posts()).find(p=>p.slug==='dakar-yoff');
+  assert.equal((await admin('save',{kind:'products',mode:'hide',rev:shown.rev,item:shown.draft})).status,200);
+  assert.equal(await to('/go/dakar-yoff'),404);
+  assert.equal(await to('/gooy'),404);
+  assert.equal((await admin('unalias',{name:'chat'})).status,200);
+  assert.equal((await admin('unalias',{name:'chat'})).status,404);
+  assert.equal(await to('/chat'),404);
+
+  assert.deepEqual(Object.fromEntries(Object.entries(await totals()).filter(([name])=>/^(link|alias|download) /.test(name)).sort()),{
+    'alias chat':1,'alias gooy':1,'alias replay':3,'download dakar-yoff':2,
+    'link dakar-yoff:docs':1,'link dakar-yoff:download':2,'link dakar:buy':1,'link fsim-replay:website':8
+  });
+
+  // Custom addresses are part of the backup. An archive written before they existed still restores.
+  const archiveKey = rnd();
+  let bytes;
+  await snapshot(store,async (name,buffer)=>{bytes=buffer;},archiveKey);
+  const archive = decodeArchive(bytes,archiveKey);
+  assert.deepEqual(archive.data.cp_alias.map(row=>row.name).sort(),['gooy','replay']);
+  const replica = new PGlite();
+  try {
+    const target = await createStore(async (sql,params)=>(await replica.query(sql,params)).rows);
+    await restore(target.q,archive);
+    assert.equal((await target.q("SELECT target FROM cp_alias WHERE name='replay'"))[0].target,'/products/fsim-replay');
+  } finally { await replica.close(); }
+  const {cp_alias,...tables} = archive.data;
+  const older = Buffer.from(seal(gzipSync(JSON.stringify({...archive,data:tables})).toString('base64'),archiveKey),'base64');
+  assert.deepEqual(decodeArchive(older,archiveKey).data.cp_alias,[]);
 });

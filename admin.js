@@ -111,6 +111,9 @@
     text('#activity',t('Comptes actifs','Active accounts')+' · '+number(accounts)+'   /   '+t('Demandes ouvertes','Open tickets')+' · '+number(tickets));
     text('#sales',Object.entries(sales).map(([currency,amount])=>new Intl.NumberFormat(lang,{style:'currency',currency}).format(amount/100)).join(' · ')||'—');
     rows('#sources',ranked('source',id=>({direct:t('Direct ou interne','Direct or internal'),social:t('Réseaux sociaux','Social'),search:t('Recherche','Search'),other:t('Autres sites','Other sites')})[id]||id));
+    const kinds={website:t('Site officiel','Official site'),buy:t('Acheter','Buy'),download:t('Télécharger','Download'),source:t('Code source','Source code'),video:t('Vidéo','Video'),docs:'Documentation'};
+    rows('#outbound',ranked('link',id=>{const [product,kind]=id.split(':');return titleOf(product)+' · '+(kinds[kind]||kind);}));
+    rows('#aliases',ranked('alias',id=>'/'+id));
     rows('#downloads',ranked('download',titleOf));
     rows('#deliveries',ranked('delivery',titleOf));
     text('#stamp',t('Mis à jour le ','Updated ') + new Date(time).toLocaleString(lang));

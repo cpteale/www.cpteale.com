@@ -4,6 +4,7 @@ const projectBy=id=>projects.find(p=>p.id===id);
 const productUrl=p=>'/products/'+p.id;
 const par=(str)=>node('p','prose',str);
 const arrow='  ↗';
+const linkLabels={website:['Site officiel','Official site'],buy:['Acheter','Buy'],download:['Télécharger','Download'],source:['Code source','Source code'],video:['Vidéo','Video'],docs:['Documentation','Documentation']};
 function sectionTitle(label,title){
   const header=node('div','section-title');
   header.append(node('p','eyebrow',label),node('h2','',title));
@@ -75,14 +76,14 @@ function productPage(){
   path.append(linkTo('/#projets',words('← Tous les projets','← All projects')),badge(p));
   content.append(path,node('h1','',title),par(t(p.summary)));
   const actions=node('div','actions');
-  if(p.url){
-    const href=p.url==='https://fsimreplay.com/'&&!en?p.url+'fr/':p.url;
-    const a=linkTo(href,t({website:['Site officiel','Official site'],buy:['Acheter','Buy'],download:['Télécharger','Download']}[p.action])+arrow,'cta');
+  const links=p.links||[];
+  // Every button goes through the short address of its link, which counts the click and follows the language shown here.
+  links.forEach((link,i)=>{
+    const a=linkTo('/go/'+p.id+'/'+link.type+(link.url[0]===link.url[1]?'':'?lang='+(en?'en':'fr')),t(linkLabels[link.type])+arrow,i?'secondary':'cta');
     a.target='_blank';a.rel='noopener noreferrer';
-    if(p.action==='download')a.dataset.download=p.id;
     actions.append(a);
-  }
-  actions.append(linkTo('/support?product='+p.id,words('Assistance','Support')+arrow,p.url?'secondary':'cta'));
+  });
+  actions.append(linkTo('/support?product='+p.id,words('Assistance','Support')+arrow,links.length?'secondary':'cta'));
   if(['dakar','dakar-yoff'].includes(p.id))actions.append(linkTo('/dakar?spot='+p.id,words('Situer sur la carte','View on map'),'secondary'));
   content.append(actions);banner.append(heroPic,content);
   const layout=node('section','wrap feature-layout');

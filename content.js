@@ -7,7 +7,7 @@ const initialCatalog = (() => {
       requirements:['Microsoft Flight Simulator 2024 sur PC.','Microsoft Flight Simulator 2024 on PC.'],
       guide:['Consultez la version proposée sur le site de FSim Replay. Une fois le panneau installé, ouvrez-le depuis la barre d’outils du simulateur. Dans Vols, choisissez un trajet puis Charger pour le revoir.','Check the build offered on the FSim Replay website. Once installed, open the panel from the simulator toolbar. Select a recording under Flights, then choose Load.'],
       changes:['Ajustement de la vue hublot du 737 PMDG et prolongation du plan final de l’atterrissage.','Revised the PMDG 737 window view and extended the final landing shot.'],
-      action:'website',url:'https://fsimreplay.com/',video:'/assets/video/map-fr.mp4'
+      links:[{type:'website',url:['https://fsimreplay.com/fr/','https://fsimreplay.com/']}],video:'/assets/video/map-fr.mp4'
     },
     dakar:{
       compat:'MSFS 2024',version:'0.1.0',size:'30.8 MB',
@@ -48,6 +48,6 @@ const initialCatalog = (() => {
       summary:['Une vue hublot revue sur le 737 et un plan plus long à l’arrivée.','An updated 737 window view and a longer final landing shot.'],
       body:['Dans la version de travail 0.15.15, le cadrage de la vue passager sur le 737 PMDG a été revu pour mieux montrer l’aile. Le plan d’arrivée se prolonge de cinq secondes après le toucher pour suivre le début du roulage.','In development build 0.15.15, the PMDG 737 passenger view has been adjusted for a clearer view of the wing. The landing shot runs five seconds longer to show the start of the rollout.']}
   ];
-  return {products:products.map(p=>({status:'development',action:'none',...p,...extra[p.id]})),news};
+  return {products:products.map(p=>({status:'development',links:[],...p,...extra[p.id]})),news};
 })();
 if (typeof module !== 'undefined') module.exports = initialCatalog;

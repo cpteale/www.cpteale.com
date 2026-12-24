@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import resolveLanguage from './language.js';
+import { aliasName, reserved } from './lib/redirect.mjs';
 import './logo.mjs';
 
 test('regional languages, order and fallback', () => {
@@ -38,4 +39,14 @@ test('support can identify every project, and every image exists', () => {
       assert.ok(existsSync('assets/images/' + file + '.webp'), file);
     }
   }
+});
+
+test('a custom address cannot take the name of a page', () => {
+  // Vercel serves its own files first, so an address named after one of them would never answer.
+  const pages = readdirSync('dist', {withFileTypes: true})
+    .filter(entry => entry.isDirectory() || entry.name.endsWith('.html'))
+    .map(entry => entry.name.replace(/\.html$/, ''));
+  assert.ok(pages.includes('news') && pages.includes('admin'));
+  for (const name of [...pages, 'api', 'go']) assert.ok(reserved.includes(name) && !aliasName(name), name);
+  assert.ok(aliasName('replay'));
 });
