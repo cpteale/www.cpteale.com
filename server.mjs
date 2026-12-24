@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import initial from './content.js';
+import { route } from './lib/redirect.mjs';
 import './logo.mjs';
 
 const contentTypes = {
@@ -15,6 +17,11 @@ const contentTypes = {
 
 const port = Number(process.env.PORT || 5173);
 let api;
+// Without the local API, short links follow the bundled catalogue and nothing is counted.
+let redirect = request => route(request, new URL(request.url), {
+  alias: async () => undefined,
+  product: async id => initial.products.find(p => p.id === id)
+}, async () => {});
 if (process.env.CPTEALE_TEST_ACCESS) {
   // Dev only. The database is discarded with the local process.
   const { PGlite } = await import('@electric-sql/pglite');
@@ -25,6 +32,7 @@ if (process.env.CPTEALE_TEST_ACCESS) {
   const store = await createStore(async (sql,params) => (await pg.query(sql,params)).rows);
   const key = createHash('sha256').update(process.env.CPTEALE_TEST_ACCESS).digest('hex');
   api = name => handler(name,async()=>store,key);
+  redirect = api('go');
 }
 const rules = JSON.parse(await readFile(new URL('vercel.json', import.meta.url),'utf8')).headers;
 createServer(async (req, res) => {
@@ -34,16 +42,19 @@ createServer(async (req, res) => {
       for (const {key,value} of rule.headers) res.setHeader(key,value);
     }
   }
-  if (/^\/api\/(admin|measure|catalog|manage|account)$/.test(path)) {
-    if (!api) return res.writeHead(req.method === 'GET' ? 401 : 503).end();
-    const request = new Request('http://127.0.0.1:' + port + req.url, {
+  const pass = async handle => {
+    const response = await handle(new Request('http://127.0.0.1:' + port + req.url, {
       method:req.method,headers:req.headers,
       ...(['GET','HEAD'].includes(req.method) ? {} : {body:req,duplex:'half'})
-    });
-    const response = await api(path.slice(5))(request);
+    }));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     return res.end(Buffer.from(await response.arrayBuffer()));
+  };
+  if (/^\/api\/(admin|measure|catalog|manage|account)$/.test(path)) {
+    if (!api) return res.writeHead(req.method === 'GET' ? 401 : 503).end();
+    return pass(api(path.slice(5)));
   }
+  if (/^\/go\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(path)) return pass(redirect);
   const file = /^\/products\/[a-z0-9-]+\/?$/.test(path) ? 'dist/product.html'
     : /^\/(news|account|dakar)\/?$/.test(path) ? 'dist/'+path.split('/')[1]+'.html'
     : path === '/' ? 'index.html'
@@ -57,5 +68,7 @@ createServer(async (req, res) => {
       return res.end(body);
     } catch {}
   }
+  // As on Vercel, a custom address only answers where the site has no page of its own.
+  if (/^\/[a-z0-9][a-z0-9-]*$/.test(path)) return pass(redirect);
   res.writeHead(404).end();
 }).listen(port, '127.0.0.1', () => console.log('CPTEALE   http://127.0.0.1:' + port));

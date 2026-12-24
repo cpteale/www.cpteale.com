@@ -27,6 +27,7 @@
 .shot{border-top:1px solid #344250;padding:12px 0}
 .savebar{position:sticky;bottom:0;background:#121a24f5;padding:18px 0;border-top:1px solid #344250;justify-content:flex-start}
 #workspace pre{white-space:pre-wrap;word-break:break-all;user-select:all;background:#080e15;border-radius:10px;padding:18px;color:#ffda99}
+#workspace code{user-select:all;color:#ffda99;word-break:break-all}
 #workspace img{max-width:100%}
 #unique{font-size:32px}
 #chart{margin:0 0 18px;max-width:100%}

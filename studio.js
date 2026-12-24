@@ -10,6 +10,7 @@
   const tr=pair=>t(...pair);
   const image=id=>id.startsWith('photo-')?'/api/catalog?image='+id:'/assets/images/'+id+'.webp';
   const thumb=id=>Object.assign(el('img','','preview'),{src:image(id),alt:''});
+  const linkKinds=()=>[['website',t('Site officiel','Official site')],['buy',t('Acheter','Buy')],['download',t('Télécharger','Download')],['source',t('Code source','Source code')],['video',t('Vidéo','Video')],['docs','Documentation']];
   async function call(action,data={}){
     const r=await fetch('/api/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
     if(!r.ok){
@@ -65,10 +66,33 @@
       base.version=field(general,'Version',item.version);
       base.size=field(general,t('Taille du fichier','File size'),item.size);
       base.compat=field(general,t('Compatibilité','Compatibility'),item.compat);
-      base.action=field(general,t('Action publique','Public action'),item.action||'none',[['none',t('Aucun lien','No link')],['website',t('Site officiel','Official site')],['download',t('Télécharger','Download')],['buy',t('Acheter','Buy')]]);
-      base.url=field(general,t('Lien public HTTPS','Public HTTPS link'),item.url,'url');
       base.video=field(general,t('Vidéo HTTPS ou vidéo intégrée de Replay','HTTPS video or bundled Replay demo'),item.video);
     }else base.product=field(general,t('Produit associé','Related product'),item.product||'',[['',t('Aucun','None')],...productList]);
+    const outbound=[];
+    if(product){
+      const box=card(t('Liens publics','Public links'),form);
+      box.append(el('p',t('Chaque lien devient un bouton de la fiche. Le premier est le bouton principal et la destination de l’adresse courte de la fiche. Un seul lien par type.','Each link becomes a button on the product page. The first one is the main button and the destination of the product’s short address. One link per type.')));
+      if(row){
+        const short=el('p',t('Adresse courte : ','Short address: '));short.append(el('code',location.origin+'/go/'+item.id));box.append(short);
+      }
+      const list=el('div');box.append(list);
+      const addLink=({type,url=[]})=>{
+        const block=el('div','','shot'),inputs=line();
+        list.append(block);block.append(inputs);
+        const kind=field(inputs,'Type',type,linkKinds());
+        const main=field(inputs,t('Lien HTTPS','HTTPS link'),url[0],'url',true);
+        const english=field(inputs,t('Lien HTTPS en anglais (facultatif)','English HTTPS link (optional)'),url[1]===url[0]?'':url[1],'url');
+        outbound.push({block,value:()=>({type:kind.value,url:[main.value.trim(),english.value.trim()]})});
+        block.append(button(t('Retirer','Remove'),()=>{block.remove();dirty=true;}));
+      };
+      (item.links||[]).forEach(addLink);
+      box.append(button(t('+ Ajouter un lien','+ Add link'),()=>{
+        const used=outbound.filter(x=>x.block.isConnected).map(x=>x.value().type);
+        const free=linkKinds().find(([value])=>!used.includes(value));
+        if(!free)throw Error(t('Tous les types de lien sont déjà utilisés.','Every link type is already in use.'));
+        addLink({type:free[0]});dirty=true;
+      }));
+    }
     const pairs=product?[['title','Titre','Title'],['summary','Résumé','Summary'],['description','Description','Description'],['requirements','Prérequis','Requirements'],['guide','Installation','Setup'],['changes','Notes de version','Release notes']]:[['title','Titre','Title'],['summary','Résumé','Summary'],['body','Article','Article']];
     const textInputs={};
     for(const [key,fr,en] of pairs){
@@ -141,6 +165,8 @@
       for(const [key,inputs] of Object.entries(textInputs))doc[key]=inputs.map(n=>n.value.trim());
       if(product){
         doc.images=gallery.filter(x=>x.block.isConnected).map(x=>x.value());doc.compare=compare.checked;
+        doc.links=outbound.filter(x=>x.block.isConnected).map(x=>x.value());
+        if(new Set(doc.links.map(x=>x.type)).size<doc.links.length)throw Error(t('Garde un seul lien par type.','Keep only one link per type.'));
         if(!doc.images.length)throw Error(t('Ajoute au moins une capture.','Add at least one screenshot.'));
       }
       await call('save',{mode,kind,rev:row?.rev||0,item:doc});
@@ -164,6 +190,48 @@
       if(row.visible)rowBox.append(link((product?'/products/':'/news?article=')+row.slug,t('Voir ↗','View ↗')));
       rowBox.append(button(t('Modifier','Edit'),()=>openEditor(kind,row,data)));
       box.append(rowBox);
+    }
+  }
+  function shortLinks({aliases,reserved},products){
+    const kinds=Object.fromEntries(linkKinds());
+    const titles=new Map(products.map(p=>[p.id,tr(p.title)]));
+    const titleOf=id=>titles.get(id)||id+t(' (fiche non publiée)',' (unpublished product)');
+    root.append(el('h1',t('Liens','Links')));
+    root.append(el('p',t('Chaque fiche publiée possède une adresse courte, à partager à la place du lien d’origine. Elle suit le premier lien public de la fiche, dans la langue du visiteur, et mène à la fiche quand aucun lien n’est renseigné. Tu changes la destination dans la fiche sans modifier les adresses déjà partagées.','Every published product has a short address to share instead of the original link. It follows the product’s first public link, in the visitor’s language, and leads to the product page when no link is set. Change the destination in the product without touching addresses already shared.')));
+    const pages=card(t('Adresses courtes des fiches','Short addresses of products'));
+    for(const p of products){
+      const box=el('div','','shot');box.append(el('h3',tr(p.title)));
+      const entry=(path,label)=>{const n=el('p');n.append(el('code',location.origin+path),'  →  '+label);box.append(n);};
+      entry('/go/'+p.id,p.links.length?t('premier lien (','first link (')+kinds[p.links[0].type]+')':t('fiche du site, faute de lien public','product page, as no public link is set'));
+      for(const {type,url} of p.links)entry('/go/'+p.id+'/'+type,kinds[type]+' · '+(url[0]===url[1]?url[0]:url.join('  ·  ')));
+      pages.append(box);
+    }
+    const form=makeForm(t('Adresse personnalisée','Custom address'));
+    form.append(el('p',t('Une adresse de ton choix à la racine du site, par exemple ','An address of your choice at the root of the site, for example ')+location.origin+'/replay'+t('. Elle ne peut pas porter le nom d’une page existante.','. It cannot use the name of an existing page.')));
+    const name=field(form,t('Nom (lettres minuscules, chiffres et tirets)','Name (lowercase letters, digits and hyphens)'),'','text',true);
+    name.pattern='[a-z0-9]+(-[a-z0-9]+)*';name.minLength=2;name.maxLength=40;
+    const target=field(form,'Destination','',[['',t('Autre site (lien HTTPS)','Another site (HTTPS link)')],...products.flatMap(p=>[['/go/'+p.id,t('Premier lien · ','First link · ')+tr(p.title)],['/products/'+p.id,t('Fiche · ','Product page · ')+tr(p.title)]])]);
+    const url=field(form,t('Lien HTTPS','HTTPS link'),'','url',true);
+    target.onchange=()=>{url.parentElement.hidden=url.disabled=!!target.value;};
+    submit(form,t('Enregistrer l’adresse','Save address'),async()=>{
+      if(reserved.includes(name.value))throw Error(t('Ce nom est réservé par le site. Choisis-en un autre.','This name is reserved by the site. Choose another one.'));
+      const replace=aliases.some(a=>a.name===name.value);
+      if(replace&&!confirm(t('Cette adresse existe déjà. Remplacer sa destination ?','This address already exists. Replace its destination?')))return;
+      await call('alias',{name:name.value,target:target.value||url.value.trim(),replace});
+      await go('links');
+      notes(t('Adresse enregistrée.','Address saved.'));
+    });
+    const list=card(t('Adresses personnalisées','Custom addresses'));
+    if(!aliases.length)list.append(el('p',t('Aucune adresse personnalisée pour le moment.','No custom addresses yet.')));
+    for(const a of aliases){
+      const id=a.target.split('/')[2];
+      const where=a.target.startsWith('/go/')?t('Premier lien · ','First link · ')+titleOf(id):a.target.startsWith('/products/')?t('Fiche · ','Product page · ')+titleOf(id):a.target;
+      const info=el('div');
+      info.append(el('h3','/'+a.name),el('p','→  '+where));
+      list.append(line(info,link('/'+a.name,t('Essayer ↗','Try ↗')),button(t('Supprimer','Delete'),async()=>{
+        if(!confirm(t('Supprimer cette adresse ? Les liens déjà partagés ne fonctionneront plus.','Delete this address? Links already shared will stop working.')))return;
+        await call('unalias',{name:a.name});await go('links');
+      })));
     }
   }
   function customers(data,posts){
@@ -266,13 +334,16 @@
     $('#report').hidden=tab!=='report';root.hidden=tab==='report';root.replaceChildren();
     if(root.hidden)return;
     root.append(el('p',t('Chargement…','Loading…')));
-    const data=await call(tab==='security'?'security':['tickets','clients'].includes(tab)?'clients':'list');
+    const data=await call(tab==='security'?'security':tab==='links'?'aliases':['tickets','clients'].includes(tab)?'clients':'list');
     const list=tab==='clients'?await call('list'):null;
+    // Short addresses follow what is published, so the Links tab reads the public catalogue.
+    const live=tab==='links'?await fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(Error(t('Service indisponible.','Service unavailable.')))):null;
     if(version!==generation)return;
     root.replaceChildren();
     if(tab==='security')security(data);
     else if(tab==='clients')customers(data,list.posts);
     else if(tab==='tickets')tickets(data);
+    else if(tab==='links')shortLinks(data,live.products);
     else posts(tab,data);
   }
   tabs.forEach(b=>b.onclick=()=>run(()=>go(b.dataset.tab),b));

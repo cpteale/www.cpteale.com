@@ -3,7 +3,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "crons": [{"path":"/api/backup","schedule":"0 4 * * *"}],
-  "rewrites": [{"source":"/products/:id","destination":"/product"}],
+  "rewrites": [
+    {"source":"/products/:id","destination":"/product"},
+    {"source":"/go/:product","destination":"/api/go?product=:product"},
+    {"source":"/go/:product/:link","destination":"/api/go?product=:product&link=:link"},
+    {"source":"/:alias([a-z0-9][a-z0-9-]*)","destination":"/api/go?alias=:alias"}
+  ],
   "headers": [
     {
       "source": "/(.*)",

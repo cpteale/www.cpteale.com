@@ -22,8 +22,6 @@
     if (document.visibilityState === 'visible') visit();
   }, {once:true});
   document.addEventListener('click', event => {
-    const download = event.target.closest('[data-download]');
-    if (download) count('download',download.dataset.download);
     if (product && event.target.closest('#email, #mailto')) count('email',product.value || 'general');
   });
 })();
